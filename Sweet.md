@@ -14,7 +14,7 @@ Sweet is a custom binary protocol that operates over a plain `TLSv1.2` or `TLSv1
 | `Perms`              | `Bin(8)`, where each pair of bits corresponds to a permission state                                    |
 | `Enum(size)`         | `Int(size)`, where all or some of the possible values are mapped to a literal                          |
 | `Entity`             | Entity of any type. Refer to [[Sweet Entities]]                                                        |
-| `Entity(type)`       | Entity of type `type`. The `Type` field is not truncated                                               |
+| `Entity(type)`       | Entity of type `type`. The `Type` field of the encoded entity itself is not truncated                  |
 
 ## Packets
 A TLS connection is just a byte stream that is sent over the Internet encrypted. Sweet divides that byte stream into packets - medium-sized chunks of data that tell the server or the client what to do. Each packet encodes one major operation based on its `type` field. For example, a `LogIn` packet is used to acquire an access token with specific permissions, a `SignUp` packet is used to create a user account, etc.
@@ -34,6 +34,15 @@ Subsequent data in the packet is either not compressed at all or compressed usin
 | `Captcha`    | `Str`     | Captcha verification string. **Only present in client-to-server packets**        |
 
 The rest of packet data is called **packet payload** and should be encoded and decoded according to the `Type` field of the data header.
+
+## State
+A session (connection) may be in one of four states:
+  - `AwaitingIdentification` is the initial state. The server waits for an `Identification` packet
+  - `AwaitingAuth`. The server waits for an `AccessToken` packet
+  - `AwaitingMfa`. The server waits for an `MfaToken` packet after a `LogIn` packet
+  - `Normal`. Authentication is complete and all operations can now be used
+
+The state is not explicitly stated anywhere, it is instead implied by the server's responses
 
 ## Packet types
 
@@ -111,3 +120,34 @@ Outcomes:
 | `Password`    | `Str`             | Password of the user              |
 | `Permissions` | `List(Int(1), 1)` | Token permissions to be generated |
 | `Agent`       | `Entity(Agent)`   | User agent entity                 |
+
+Possible values of `Permissions` elements:
+| Permission | Meaning                                       |
+|------------|-----------------------------------------------|
+| 0          | See profile                                   |
+| 1          | See relationships                             |
+| 2          | See groups                                    |
+| 3          | See direct messages                           |
+| 4          | Edit profile                                  |
+| 5          | Edit relationships                            |
+| 6          | Send group messages                           |
+| 7          | Send direct messages                          |
+| 8          | Receive group messages                        |
+| 9          | Read group message history                    |
+| 10         | Receive direct messages                       |
+| 11         | Read direct message history                   |
+| 12         | Delete group messages                         |
+| 13         | Delete direct messages                        |
+| 14         | Create groups                                 |
+| 15         | Edit groups                                   |
+| 16         | Delete groups                                 |
+| 17         | Join groups                                   |
+| 18         | Leave groups                                  |
+| 19         | Ban members                                   |
+| 20         | Kick members                                  |
+| 21         | Manage roles                                  |
+| 22         | Delete others' messages                       |
+| 23         | Create polls                                  |
+| 24         | Vote in polls                                 |
+| 25         | -                                             |
+| 26         | This token is a bot token                     |
