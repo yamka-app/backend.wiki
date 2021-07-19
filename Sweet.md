@@ -47,8 +47,8 @@ The state is not explicitly stated anywhere, it is instead implied by the server
 ## Packet types
 
 ### `Status`
-`Type` value: 4\
-Description: used by the server to inform the client about the status of an operation
+**`Type` value**: 4\
+**Description**: used by the server to inform the client about the status of an operation
 | Name      | Type      | Description                        |
 |-----------|-----------|------------------------------------|
 | `Code`    | `Enum(1)` | Machine-readable status code       |
@@ -93,9 +93,9 @@ Possible `Code` values:
 
 
 ### `Identification`
-`Type` value: 18\
-Description: tells the server some protocol setup data\
-Outcomes:
+**`Type` value**: 18\
+**Description**: tells the server some protocol setup data\
+**Outcomes**:
   - Server responds with status code 1
   - Session is now in the `AwaitingAuth` state
 
@@ -107,9 +107,9 @@ Outcomes:
 
 
 ### `LogIn`
-`Type` value: 1\
-Description: acquires an access token that can then be stored and subsequently used to authenticate to the server using an `AccessToken` packet\
-Outcomes:
+**`Type` value**: 1\
+**Description**: acquires an access token that can then be stored and subsequently used to authenticate to the server using an `AccessToken` packet\
+**Outcomes**:
   - Server responds with an `AccessToken` packet
   - Server responds with status code 3
   - Server responds with status code 4
